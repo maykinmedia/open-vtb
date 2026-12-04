@@ -38,6 +38,12 @@ Platform Dienstverlening. Deze concepten zijn:
   digitale kanalen. Het vormt een naslag van alle communicatie die is verstuurd
   en ook is in te zien via bijvoorbeeld een mijn-omgeving of KCC-applicatie.
 
+Informatiemodel
+===============
+
+.. image:: docs/introduction/assets/open-vtb-sim.png
+   :alt: Open VTB informatiemodel
+
 
 API specificatie
 ================
