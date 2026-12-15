@@ -97,7 +97,7 @@ class BerichtViewset(mixins.CreateModelMixin, viewsets.ReadOnlyModelViewSet):
     ),
 )
 class BerichtTypeViewset(viewsets.ModelViewSet):
-    queryset = BerichtType.objects.prefetch_related("bijlage_typen")
+    queryset = BerichtType.objects.prefetch_related("standaard_bijlagen")
     serializer_class = BerichtTypeSerializer
     pagination_class = DynamicPageSizePagination
     permission_classes = (IsAuthenticated,)

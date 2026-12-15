@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Bericht, BerichtType, Bijlage, BijlageType
+from .models import Bericht, BerichtType, Bijlage, StandaardBijlage
 
 
 class BijlageInline(admin.StackedInline):
@@ -24,8 +24,8 @@ class BerichtAdmin(admin.ModelAdmin):
     inlines = [BijlageInline]
 
 
-class BijlageTypeInline(admin.StackedInline):
-    model = BijlageType
+class StandaardBijlageInline(admin.StackedInline):
+    model = StandaardBijlage
     extra = 0
     readonly_fields = ("uuid",)
 
@@ -42,4 +42,4 @@ class BerichtTypeAdmin(admin.ModelAdmin):
     list_filter = ("handelings_perspectief",)
     readonly_fields = ("uuid",)
     search_fields = ("uuid", "handelings_perspectief")
-    inlines = [BijlageTypeInline]
+    inlines = [StandaardBijlageInline]
