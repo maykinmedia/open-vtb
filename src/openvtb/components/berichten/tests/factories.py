@@ -9,7 +9,7 @@ from faker import Faker
 
 from openvtb.components.constants import HandelingsPerspectiefEnum
 
-from ..models import Bericht, BerichtType, Bijlage, BijlageType
+from ..models import Bericht, BerichtType, Bijlage, StandaardBijlage
 
 fake = Faker()
 
@@ -28,12 +28,12 @@ class BerichtTypeFactory(DjangoModelFactory):
         model = BerichtType
 
     @factory.post_generation
-    def create_bijlagetype(obj, create, bijlagetype, **kwargs):
+    def create_standaardbijlagen(obj, create, standaardbijlagen, **kwargs):
         if not create:
             return
 
-        if bijlagetype:
-            BijlageTypeFactory(bericht_type=obj)
+        if standaardbijlagen:
+            StandaardBijlageFactory(bericht_type=obj)
 
 
 class BerichtFactory(DjangoModelFactory):
@@ -60,12 +60,12 @@ class BerichtFactory(DjangoModelFactory):
             BijlageFactory(bericht=obj)
 
 
-class BijlageTypeFactory(DjangoModelFactory):
+class StandaardBijlageFactory(DjangoModelFactory):
     class Meta:
-        model = BijlageType
+        model = StandaardBijlage
 
     bericht_type = factory.SubFactory(BerichtTypeFactory)
-    informatie_objecttype = factory.LazyFunction(get_random_urn)
+    informatie_object = factory.LazyFunction(get_random_urn)
     omschrijving = factory.Faker("sentence", nb_words=4)
 
 

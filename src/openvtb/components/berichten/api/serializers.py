@@ -12,7 +12,7 @@ from vng_api_common.utils import get_help_text
 
 from openvtb.utils.validators import IsImmutableValidator
 
-from ..models import Bericht, BerichtType, Bijlage, BijlageType
+from ..models import Bericht, BerichtType, Bijlage, StandaardBijlage
 
 
 class IsGerelateerdAanSerializer(serializers.Serializer):
@@ -41,15 +41,15 @@ class BijlageSerializer(serializers.ModelSerializer):
         )
 
 
-class BijlageTypeSerializer(serializers.ModelSerializer):
+class StandaardBijlageSerializer(serializers.ModelSerializer):
     class Meta:
-        model = BijlageType
+        model = StandaardBijlage
         fields = (
-            "informatie_objecttype",
+            "informatie_object",
             "omschrijving",
         )
         extra_kwargs = {
-            "informatie_objecttype": {"required": True, "validators": []},
+            "informatie_object": {"required": True, "validators": []},
         }
 
 
@@ -137,10 +137,16 @@ class BerichtSerializer(URNModelSerializer, serializers.ModelSerializer):
 
 
 class BerichtTypeSerializer(URNModelSerializer, serializers.ModelSerializer):
-    bijlage_typen = BijlageTypeSerializer(
+    standaard_bijlagen = StandaardBijlageSerializer(
         required=False,
         many=True,
-        help_text=_("Lijst met bijlagenTypen die aan deze bron zijn gekoppeld."),
+        help_text=_(
+            "Dit zijn generieke documenten (zoals een brochure of algemene toelichting) die u eenmalig "
+            "koppelt aan een specifiek berichtType. Elke ontvanger van dit berichttype "
+            "krijgt automatisch dezelfde bijlage meegestuurd."
+            "Indien dit bericht voor de MijnOverheid Berichtenbox is bedoeld; "
+            "Deze bijlagen worden niet meegestuurd. Zorg er dus voor dat deze daar ook in het berichtType staan."
+        ),
     )
 
     class Meta:
@@ -149,7 +155,7 @@ class BerichtTypeSerializer(URNModelSerializer, serializers.ModelSerializer):
             "url",
             "urn",
             "uuid",
-            "bijlage_typen",
+            "standaard_bijlagen",
             "handelings_perspectief",
             "mijn_overheid_berichtenbox",
             "mijn_overheid_berichtenbox_type",
@@ -170,20 +176,21 @@ class BerichtTypeSerializer(URNModelSerializer, serializers.ModelSerializer):
 
     @transaction.atomic
     def create(self, validated_data):
-        bijlage_typen = validated_data.pop("bijlage_typen", None)
+        standaard_bijlagen = validated_data.pop("standaard_bijlagen", None)
         instance = super().create(validated_data)
 
-        if bijlage_typen:
+        if standaard_bijlagen:
             try:
                 objs = [
-                    BijlageType(bericht_type=instance, **data) for data in bijlage_typen
+                    StandaardBijlage(bericht_type=instance, **data)
+                    for data in standaard_bijlagen
                 ]
-                BijlageType.objects.bulk_create(objs)
+                StandaardBijlage.objects.bulk_create(objs)
             except IntegrityError:
                 raise serializers.ValidationError(
                     {
-                        "bijlageTypen": _(
-                            "Het bijlageType met het opgegeven informatieObjecttype bestaat al."
+                        "standaardBijlagen": _(
+                            "Het standaardbijlagen met het opgegeven informatieObject bestaat al."
                         )
                     },
                     code="unique",
@@ -193,13 +200,13 @@ class BerichtTypeSerializer(URNModelSerializer, serializers.ModelSerializer):
 
     @transaction.atomic
     def update(self, instance, validated_data):
-        bijlage_typen = validated_data.pop("bijlage_typen", None)
+        standaard_bijlagen = validated_data.pop("standaard_bijlagen", None)
         instance = super().update(instance, validated_data)
-        if bijlage_typen:
-            for bijlage_type in bijlage_typen:
-                BijlageType.objects.update_or_create(
+        if standaard_bijlagen:
+            for bijlage_type in standaard_bijlagen:
+                StandaardBijlage.objects.update_or_create(
                     bericht_type=instance,
-                    informatie_objecttype=bijlage_type["informatie_objecttype"],
+                    informatie_object=bijlage_type["informatie_object"],
                     defaults={**bijlage_type},
                 )
         return instance

@@ -588,11 +588,16 @@ components:
           format: uuid
           readOnly: true
           description: Unieke identificatiecode (UUID4) voor het BerichtType.
-        bijlageTypen:
+        standaardBijlagen:
           type: array
           items:
-            $ref: '#/components/schemas/BijlageType'
-          description: Lijst met bijlagenTypen die aan deze bron zijn gekoppeld.
+            $ref: '#/components/schemas/StandaardBijlage'
+          description: Dit zijn generieke documenten (zoals een brochure of algemene
+            toelichting) die u eenmalig koppelt aan een specifiek berichtType. Elke
+            ontvanger van dit berichttype krijgt automatisch dezelfde bijlage meegestuurd.Indien
+            dit bericht voor de MijnOverheid Berichtenbox is bedoeld; Deze bijlagen
+            worden niet meegestuurd. Zorg er dus voor dat deze daar ook in het berichtType
+            staan.
         handelingsPerspectief:
           description: De door de toegewezen persoon of bedrijf uit te voeren handeling.
           oneOf:
@@ -641,24 +646,6 @@ components:
           maxLength: 40
       required:
       - informatieObject
-    BijlageType:
-      type: object
-      properties:
-        informatieObjecttype:
-          type: string
-          format: urn
-          example: urn:namespace:component:resource:uuid
-          description: 'URN van het INFORMATIEOBJECTTYPE. Bijvoorbeeld: `urn:nld:gemeenteutrecht:informatieobjecttype:uuid:717815f6-1939-4fd2-93f0-83d25bad154e`'
-          maxLength: 255
-          pattern: ^urn:[A-Za-z0-9](?:[A-Za-z0-9]|-){0,30}[A-Za-z0-9]:(?:[A-Za-z0-9]|[-._~]|%[0-9A-Fa-f][0-9A-Fa-f]|[!$&'()*+,;=]|[:@])(?:(?:[A-Za-z0-9]|[-._~]|%[0-9A-Fa-f][0-9A-Fa-f]|[!$&'()*+,;=]|[:@])|/)*(?:\?\+(?:[A-Za-z0-9]|[-._~]|%[0-9A-Fa-f][0-9A-Fa-f]|[!$&'()*+,;=]|[:@])(?:(?:[A-Za-z0-9]|[-._~]|%[0-9A-Fa-f][0-9A-Fa-f]|[!$&'()*+,;=]|[:@])|/|\?)*)?(?:\?=(?:[A-Za-z0-9]|[-._~]|%[0-9A-Fa-f][0-9A-Fa-f]|[!$&'()*+,;=]|[:@])(?:(?:[A-Za-z0-9]|[-._~]|%[0-9A-Fa-f][0-9A-Fa-f]|[!$&'()*+,;=]|[:@])|/|\?)*)?(?:#(?:(?:[A-Za-z0-9]|[-._~]|%[0-9A-Fa-f][0-9A-Fa-f]|[!$&'()*+,;=]|[:@])|/|\?)*)?$
-        omschrijving:
-          type: string
-          description: Omschrijving van het soort bijlage, zoals dat door eind gebruikers
-            gezien kan worden in bijvoorbeeld een portaal. Typisch is dit dezelfde
-            omschrijving als die van het INFORMATIEOBJECTTYPE.
-          maxLength: 4000
-      required:
-      - informatieObjecttype
     BlankEnum:
       enum:
       - ''
@@ -761,11 +748,16 @@ components:
           format: uuid
           readOnly: true
           description: Unieke identificatiecode (UUID4) voor het BerichtType.
-        bijlageTypen:
+        standaardBijlagen:
           type: array
           items:
-            $ref: '#/components/schemas/BijlageType'
-          description: Lijst met bijlagenTypen die aan deze bron zijn gekoppeld.
+            $ref: '#/components/schemas/StandaardBijlage'
+          description: Dit zijn generieke documenten (zoals een brochure of algemene
+            toelichting) die u eenmalig koppelt aan een specifiek berichtType. Elke
+            ontvanger van dit berichttype krijgt automatisch dezelfde bijlage meegestuurd.Indien
+            dit bericht voor de MijnOverheid Berichtenbox is bedoeld; Deze bijlagen
+            worden niet meegestuurd. Zorg er dus voor dat deze daar ook in het berichtType
+            staan.
         handelingsPerspectief:
           description: De door de toegewezen persoon of bedrijf uit te voeren handeling.
           oneOf:
@@ -790,6 +782,24 @@ components:
             doeleinden en zichtbaarheid in de keten.
           pattern: ^urn:[A-Za-z0-9](?:[A-Za-z0-9]|-){0,30}[A-Za-z0-9]:(?:[A-Za-z0-9]|[-._~]|%[0-9A-Fa-f][0-9A-Fa-f]|[!$&'()*+,;=]|[:@])(?:(?:[A-Za-z0-9]|[-._~]|%[0-9A-Fa-f][0-9A-Fa-f]|[!$&'()*+,;=]|[:@])|/)*(?:\?\+(?:[A-Za-z0-9]|[-._~]|%[0-9A-Fa-f][0-9A-Fa-f]|[!$&'()*+,;=]|[:@])(?:(?:[A-Za-z0-9]|[-._~]|%[0-9A-Fa-f][0-9A-Fa-f]|[!$&'()*+,;=]|[:@])|/|\?)*)?(?:\?=(?:[A-Za-z0-9]|[-._~]|%[0-9A-Fa-f][0-9A-Fa-f]|[!$&'()*+,;=]|[:@])(?:(?:[A-Za-z0-9]|[-._~]|%[0-9A-Fa-f][0-9A-Fa-f]|[!$&'()*+,;=]|[:@])|/|\?)*)?(?:#(?:(?:[A-Za-z0-9]|[-._~]|%[0-9A-Fa-f][0-9A-Fa-f]|[!$&'()*+,;=]|[:@])|/|\?)*)?$
           maxLength: 255
+    StandaardBijlage:
+      type: object
+      properties:
+        informatieObject:
+          type: string
+          format: urn
+          example: urn:namespace:component:resource:uuid
+          description: 'URN naar het ENKELVOUDIGINFORMATIEOBJECT. Bijvoorbeeld: `urn:nld:gemeenteutrecht:informatieobject:uuid:717815f6-1939-4fd2-93f0-83d25bad154e`'
+          maxLength: 255
+          pattern: ^urn:[A-Za-z0-9](?:[A-Za-z0-9]|-){0,30}[A-Za-z0-9]:(?:[A-Za-z0-9]|[-._~]|%[0-9A-Fa-f][0-9A-Fa-f]|[!$&'()*+,;=]|[:@])(?:(?:[A-Za-z0-9]|[-._~]|%[0-9A-Fa-f][0-9A-Fa-f]|[!$&'()*+,;=]|[:@])|/)*(?:\?\+(?:[A-Za-z0-9]|[-._~]|%[0-9A-Fa-f][0-9A-Fa-f]|[!$&'()*+,;=]|[:@])(?:(?:[A-Za-z0-9]|[-._~]|%[0-9A-Fa-f][0-9A-Fa-f]|[!$&'()*+,;=]|[:@])|/|\?)*)?(?:\?=(?:[A-Za-z0-9]|[-._~]|%[0-9A-Fa-f][0-9A-Fa-f]|[!$&'()*+,;=]|[:@])(?:(?:[A-Za-z0-9]|[-._~]|%[0-9A-Fa-f][0-9A-Fa-f]|[!$&'()*+,;=]|[:@])|/|\?)*)?(?:#(?:(?:[A-Za-z0-9]|[-._~]|%[0-9A-Fa-f][0-9A-Fa-f]|[!$&'()*+,;=]|[:@])|/|\?)*)?$
+        omschrijving:
+          type: string
+          description: Een door de inwoner of bedrijf goed leesbare omschrijving van
+            de bijlage die wordt weergegeven als bestandsnaam in een berichtenbox
+            of portaal.
+          maxLength: 40
+      required:
+      - informatieObject
   securitySchemes:
     OpenID:
       type: openIdConnect

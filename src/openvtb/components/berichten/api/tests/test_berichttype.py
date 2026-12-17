@@ -22,7 +22,7 @@ class BerichtTypeTests(APITestCase):
         self.assertFalse(BerichtType.objects.exists())
 
         # create berichtType
-        BerichtTypeFactory.create(create_bijlagetype=True)
+        BerichtTypeFactory.create(create_standaardbijlagen=True)
         response = self.client.get(self.list_url)
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
@@ -41,10 +41,10 @@ class BerichtTypeTests(APITestCase):
                         "url": f"http://testserver{reverse('berichten:berichttype-detail', kwargs={'uuid': str(bericht_type.uuid)})}",
                         "urn": f"urn:maykin:berichten:berichttype:{str(bericht_type.uuid)}",
                         "uuid": str(bericht_type.uuid),
-                        "bijlageTypen": [
+                        "standaardBijlagen": [
                             {
-                                "informatieObjecttype": bericht_type.bijlage_typen.first().informatie_objecttype,
-                                "omschrijving": bericht_type.bijlage_typen.first().omschrijving,
+                                "informatieObject": bericht_type.standaard_bijlagen.first().informatie_object,
+                                "omschrijving": bericht_type.standaard_bijlagen.first().omschrijving,
                             }
                         ],
                         "handelingsPerspectief": bericht_type.handelings_perspectief,
@@ -80,7 +80,7 @@ class BerichtTypeTests(APITestCase):
 
     def test_detail(self):
         # create berichtType
-        bericht_type = BerichtTypeFactory.create(create_bijlagetype=True)
+        bericht_type = BerichtTypeFactory.create(create_standaardbijlagen=True)
         detail_url = reverse(
             "berichten:berichttype-detail", kwargs={"uuid": str(bericht_type.uuid)}
         )
@@ -92,10 +92,10 @@ class BerichtTypeTests(APITestCase):
                 "url": f"http://testserver{reverse('berichten:berichttype-detail', kwargs={'uuid': str(bericht_type.uuid)})}",
                 "urn": f"urn:maykin:berichten:berichttype:{str(bericht_type.uuid)}",
                 "uuid": str(bericht_type.uuid),
-                "bijlageTypen": [
+                "standaardBijlagen": [
                     {
-                        "informatieObjecttype": bericht_type.bijlage_typen.first().informatie_objecttype,
-                        "omschrijving": bericht_type.bijlage_typen.first().omschrijving,
+                        "informatieObject": bericht_type.standaard_bijlagen.first().informatie_object,
+                        "omschrijving": bericht_type.standaard_bijlagen.first().omschrijving,
                     }
                 ],
                 "handelingsPerspectief": bericht_type.handelings_perspectief,
@@ -113,13 +113,13 @@ class BerichtTypeTests(APITestCase):
             "mijnOverheidBerichtenbox": False,
             "mijnOverheidBerichtenboxType": "test",
             "verantwoordelijkeOrganisatie": "urn:nld:gemeenteutrecht:product:00011111",
-            "bijlageTypen": [
+            "standaardBijlagen": [
                 {
-                    "informatieObjecttype": "urn:maykin:test1",
+                    "informatieObject": "urn:maykin:test1",
                     "omschrijving": "test1",
                 },
                 {
-                    "informatieObjecttype": "urn:maykin:test2",
+                    "informatieObject": "urn:maykin:test2",
                     "omschrijving": "test2",
                 },
             ],
@@ -129,11 +129,11 @@ class BerichtTypeTests(APITestCase):
         self.assertEqual(BerichtType.objects.all().count(), 1)
 
         bericht_type = BerichtType.objects.get()
-        bijlage_type1 = bericht_type.bijlage_typen.get(
-            informatie_objecttype="urn:maykin:test1"
+        bijlage_type1 = bericht_type.standaard_bijlagen.get(
+            informatie_object="urn:maykin:test1"
         )
-        bijlage_type2 = bericht_type.bijlage_typen.get(
-            informatie_objecttype="urn:maykin:test2"
+        bijlage_type2 = bericht_type.standaard_bijlagen.get(
+            informatie_object="urn:maykin:test2"
         )
         self.assertEqual(
             response.json(),
@@ -141,13 +141,13 @@ class BerichtTypeTests(APITestCase):
                 "url": f"http://testserver{reverse('berichten:berichttype-detail', kwargs={'uuid': str(bericht_type.uuid)})}",
                 "urn": f"urn:maykin:berichten:berichttype:{str(bericht_type.uuid)}",
                 "uuid": str(bericht_type.uuid),
-                "bijlageTypen": [
+                "standaardBijlagen": [
                     {
-                        "informatieObjecttype": bijlage_type1.informatie_objecttype,
+                        "informatieObject": bijlage_type1.informatie_object,
                         "omschrijving": bijlage_type1.omschrijving,
                     },
                     {
-                        "informatieObjecttype": bijlage_type2.informatie_objecttype,
+                        "informatieObject": bijlage_type2.informatie_object,
                         "omschrijving": bijlage_type2.omschrijving,
                     },
                 ],
@@ -183,20 +183,20 @@ class BerichtTypeTests(APITestCase):
             },
         )
 
-    def test_invalid_create_bijlage_typen_duplicated(self):
+    def test_invalid_create_standaard_bijlagen_duplicated(self):
         self.assertFalse(BerichtType.objects.exists())
         data = {
             "handelingsPerspectief": "incasso",
             "mijnOverheidBerichtenbox": False,
             "mijnOverheidBerichtenboxType": "test",
             "verantwoordelijkeOrganisatie": "urn:nld:gemeenteutrecht:product:00011111",
-            "bijlageTypen": [
+            "standaardBijlagen": [
                 {
-                    "informatieObjecttype": "urn:maykin:test1",
+                    "informatieObject": "urn:maykin:test1",
                     "omschrijving": "test1",
                 },
                 {
-                    "informatieObjecttype": "urn:maykin:test1",
+                    "informatieObject": "urn:maykin:test1",
                     "omschrijving": "test1",
                 },
             ],
@@ -207,11 +207,11 @@ class BerichtTypeTests(APITestCase):
         self.assertEqual(response.data["title"], "Ongeldige invoerwaarde.")
         self.assertEqual(len(response.data["invalid_params"]), 1)
         self.assertEqual(
-            get_validation_errors(response, "bijlageTypen"),
+            get_validation_errors(response, "standaardBijlagen"),
             {
-                "name": "bijlageTypen",
+                "name": "standaardBijlagen",
                 "code": "unique",
-                "reason": "Het bijlageType met het opgegeven informatieObjecttype bestaat al.",
+                "reason": "Het standaardbijlagen met het opgegeven informatieObject bestaat al.",
             },
         )
 
@@ -237,7 +237,7 @@ class BerichtTypeTests(APITestCase):
                 "url": f"http://testserver{reverse('berichten:berichttype-detail', kwargs={'uuid': str(bericht_type.uuid)})}",
                 "urn": f"urn:maykin:berichten:berichttype:{str(bericht_type.uuid)}",
                 "uuid": str(bericht_type.uuid),
-                "bijlageTypen": [],
+                "standaardBijlagen": [],
                 "handelingsPerspectief": bericht_type.handelings_perspectief,
                 "mijnOverheidBerichtenbox": bericht_type.mijn_overheid_berichtenbox,
                 "mijnOverheidBerichtenboxType": bericht_type.mijn_overheid_berichtenbox_type,
@@ -245,10 +245,10 @@ class BerichtTypeTests(APITestCase):
             },
         )
 
-        # PATCH bijlageTypen
+        # PATCH standaardbijlagen
         data = {
-            "bijlageTypen": [
-                {"informatieObjecttype": "urn:maykin:test1", "omschrijving": "test1"}
+            "standaardBijlagen": [
+                {"informatieObject": "urn:maykin:test1", "omschrijving": "test1"}
             ]
         }
         response = self.client.patch(detail_url, data)
@@ -259,9 +259,9 @@ class BerichtTypeTests(APITestCase):
                 "url": f"http://testserver{reverse('berichten:berichttype-detail', kwargs={'uuid': str(bericht_type.uuid)})}",
                 "urn": f"urn:maykin:berichten:berichttype:{str(bericht_type.uuid)}",
                 "uuid": str(bericht_type.uuid),
-                "bijlageTypen": [
+                "standaardBijlagen": [
                     {
-                        "informatieObjecttype": "urn:maykin:test1",
+                        "informatieObject": "urn:maykin:test1",
                         "omschrijving": "test1",
                     },
                 ],
@@ -273,13 +273,13 @@ class BerichtTypeTests(APITestCase):
         )
 
         data = {
-            "bijlageTypen": [
+            "standaardBijlagen": [
                 {
-                    "informatieObjecttype": "urn:maykin:test1",
+                    "informatieObject": "urn:maykin:test1",
                     "omschrijving": "new_text_same_informatieobjecttype",
                 },
                 {
-                    "informatieObjecttype": "urn:maykin:test2",
+                    "informatieObject": "urn:maykin:test2",
                     "omschrijving": "complete_new_value_informatieobjecttype",
                 },
             ]
@@ -292,13 +292,13 @@ class BerichtTypeTests(APITestCase):
                 "url": f"http://testserver{reverse('berichten:berichttype-detail', kwargs={'uuid': str(bericht_type.uuid)})}",
                 "urn": f"urn:maykin:berichten:berichttype:{str(bericht_type.uuid)}",
                 "uuid": str(bericht_type.uuid),
-                "bijlageTypen": [
+                "standaardBijlagen": [
                     {
-                        "informatieObjecttype": "urn:maykin:test1",
+                        "informatieObject": "urn:maykin:test1",
                         "omschrijving": "new_text_same_informatieobjecttype",
                     },
                     {
-                        "informatieObjecttype": "urn:maykin:test2",
+                        "informatieObject": "urn:maykin:test2",
                         "omschrijving": "complete_new_value_informatieobjecttype",
                     },
                 ],
@@ -315,13 +315,13 @@ class BerichtTypeTests(APITestCase):
             "mijnOverheidBerichtenbox": False,
             "mijnOverheidBerichtenboxType": "test",
             "verantwoordelijkeOrganisatie": "urn:nld:gemeenteutrecht:product:00011111",
-            "bijlageTypen": [
+            "standaardBijlagen": [
                 {
-                    "informatieObjecttype": "urn:maykin:test1",
+                    "informatieObject": "urn:maykin:test1",
                     "omschrijving": "test1",
                 },
                 {
-                    "informatieObjecttype": "urn:maykin:test2",
+                    "informatieObject": "urn:maykin:test2",
                     "omschrijving": "test2",
                 },
             ],
@@ -335,13 +335,13 @@ class BerichtTypeTests(APITestCase):
                 "url": f"http://testserver{reverse('berichten:berichttype-detail', kwargs={'uuid': str(bericht_type.uuid)})}",
                 "urn": f"urn:maykin:berichten:berichttype:{str(bericht_type.uuid)}",
                 "uuid": str(bericht_type.uuid),
-                "bijlageTypen": [
+                "standaardBijlagen": [
                     {
-                        "informatieObjecttype": "urn:maykin:test1",
+                        "informatieObject": "urn:maykin:test1",
                         "omschrijving": "test1",
                     },
                     {
-                        "informatieObjecttype": "urn:maykin:test2",
+                        "informatieObject": "urn:maykin:test2",
                         "omschrijving": "test2",
                     },
                 ],

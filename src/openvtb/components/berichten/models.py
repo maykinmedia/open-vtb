@@ -174,43 +174,42 @@ class Bericht(models.Model):
         self.clean_is_gerelateerd_aan()
 
 
-class BijlageType(models.Model):
+class StandaardBijlage(models.Model):
     uuid = models.UUIDField(
         unique=True,
         default=uuid.uuid4,
-        help_text=_("Unieke identificatiecode (UUID4) voor het BijlageType."),
+        help_text=_("Unieke identificatiecode (UUID4) voor het StandaardBijlage."),
     )
     bericht_type = models.ForeignKey(
         BerichtType,
         on_delete=models.CASCADE,
-        related_name="bijlage_typen",
+        related_name="standaard_bijlagen",
         verbose_name=_("bericht type"),
     )
-    informatie_objecttype = URNField(
-        _("informatie objecttype"),
+    informatie_object = URNField(
+        _("informatie object"),
         help_text=_(
-            "URN van het INFORMATIEOBJECTTYPE. "
-            "Bijvoorbeeld: `urn:nld:gemeenteutrecht:informatieobjecttype:uuid:717815f6-1939-4fd2-93f0-83d25bad154e`"
+            "URN naar het ENKELVOUDIGINFORMATIEOBJECT. "
+            "Bijvoorbeeld: `urn:nld:gemeenteutrecht:informatieobject:uuid:717815f6-1939-4fd2-93f0-83d25bad154e`"
         ),
-        blank=True,
     )
-    omschrijving = models.TextField(
+    omschrijving = models.CharField(
         _("omschrijving"),
-        max_length=4000,
         blank=True,
+        max_length=40,
         help_text=_(
-            "Omschrijving van het soort bijlage, zoals dat door eind gebruikers gezien kan worden in bijvoorbeeld een portaal. "
-            "Typisch is dit dezelfde omschrijving als die van het INFORMATIEOBJECTTYPE."
+            "Een door de inwoner of bedrijf goed leesbare omschrijving van de bijlage die "
+            "wordt weergegeven als bestandsnaam in een berichtenbox of portaal."
         ),
     )
 
     class Meta:
-        verbose_name = _("BijlageType")
-        verbose_name_plural = _("BijlageTypen")
-        unique_together = ("bericht_type", "informatie_objecttype")
+        verbose_name = _("StandaardBijlage")
+        verbose_name_plural = _("StandaardBijlagen")
+        unique_together = ("bericht_type", "informatie_object")
 
     def __str__(self):
-        return self.informatie_objecttype
+        return self.informatie_object
 
 
 class Bijlage(models.Model):
